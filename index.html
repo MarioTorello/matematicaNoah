@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matematica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f1fa,#0f1824);
+--paper:light-dark(#ffffff,#162231);
+--grid:light-dark(#d3e2f2,#25374d);
+--ink:light-dark(#1b2b44,#e3ecf7);
+--pen:light-dark(#1f45a8,#9cc3ff);
+--red:light-dark(#c62828,#ff7d7d);
+--green:light-dark(#1f8a43,#62d38a);
+--muted:light-dark(#56677d,#9aabbf);
+--hl:#ffcf33;
+--cell:light-dark(#f6faff,#1c2b3e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:820px;margin:0 auto;padding-inline:16px}
+header{padding-top:20px}
+h1{font-size:34px;line-height:1.05;margin:0 0 6px;font-weight:800}
+.note{font-size:14px;color:var(--muted);margin:0}
+.dots{display:flex;gap:8px;margin:14px 0 10px;flex-wrap:wrap}
+.dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--grid);background:var(--paper);font:800 15px Nunito,sans-serif;color:var(--muted);cursor:pointer}
+.dot.on{border-color:var(--pen);color:var(--pen);box-shadow:0 0 0 3px color-mix(in srgb,var(--pen) 22%,transparent)}
+.dot.ok{background:var(--green);border-color:var(--green);color:#fff}
+.dot.ko{background:var(--red);border-color:var(--red);color:#fff}
+main{padding-bottom:120px}
+.sheet{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;border-radius:16px;padding:20px 16px 28px;box-shadow:0 12px 30px -20px rgba(0,0,0,.45)}
+.lbl{font-size:14px;font-weight:800;color:var(--muted);margin:0}
+.ask{font-size:24px;font-weight:800;margin:2px 0 4px}
+.ask b{font:36px/1 'Patrick Hand',cursive;color:var(--pen);font-weight:400}
+.hint{font-size:15px;color:var(--muted);margin:0 0 20px;max-width:60ch}
+.op{display:grid;justify-content:center;gap:5px}
+.c{width:min(54px,12.5vw);height:min(58px,13.5vw);display:grid;place-items:center;font:36px/1 'Patrick Hand',cursive;color:var(--ink)}
+.c.s{color:var(--muted)}
+input.c,input.b{border:2px solid var(--grid);border-radius:9px;background:var(--cell);color:var(--pen);text-align:center;padding:0;outline:none;caret-color:var(--pen)}
+input.c:focus,input.b:focus{border-color:var(--pen);box-shadow:0 0 0 3px color-mix(in srgb,var(--pen) 25%,transparent)}
+input.k{height:min(40px,9.5vw);font-size:24px;border-style:dashed;color:var(--red);align-self:end}
+.line{grid-column:1/-1;height:3px;background:var(--ink);border-radius:2px;margin:3px 0}
+.schema{display:flex;justify-content:center;font:44px/1.1 'Patrick Hand',cursive;margin:0 0 20px}
+.dvd{padding:0 16px;border-right:3px solid var(--ink)}
+.dvd span,.qt span{display:inline-block;width:.62em;text-align:center}
+.dvd .g{background:color-mix(in srgb,var(--hl) 55%,transparent);border-radius:4px}
+.dvs{padding:0 16px}
+.dv{border-bottom:3px solid var(--ink)}
+.qt{color:var(--pen);min-height:1.1em}
+.step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 14px;border-radius:12px;background:var(--paper);border:2px solid var(--grid);margin-bottom:10px}
+.step p{flex:1 1 100%;margin:0;font-size:18px}
+.step b{color:var(--pen);font-size:20px}
+.step span{font-weight:700}
+input.b{width:58px;height:58px;font:34px/1 'Patrick Hand',cursive}
+input.b.w{width:120px}
+.final{background:color-mix(in srgb,var(--hl) 22%,var(--paper));border-color:var(--hl)}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--paper);border-top:1px solid var(--grid);padding:12px 16px}
+.bar div{max-width:820px;margin:0 auto;display:flex;gap:12px;justify-content:space-between}
+button.big{min-height:52px;padding:0 22px;border-radius:12px;border:2px solid var(--pen);background:var(--paper);color:var(--pen);font:800 18px Nunito,sans-serif;cursor:pointer}
+button.big.go{background:var(--pen);color:var(--paper)}
+button.big:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+.score{font-size:44px;font-weight:800;line-height:1.05;margin:0 0 4px}
+.res{background:var(--paper);border:2px solid var(--grid);border-radius:14px;padding:14px 16px;margin:12px 0}
+.res h3{margin:0;font:400 32px/1.1 'Patrick Hand',cursive;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mk{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 18px Nunito,sans-serif;flex:none}
+.mk.ok{background:var(--green)}.mk.ko{background:var(--red)}
+.res p{margin:6px 0}
+.bad{color:var(--red)}
+.how{color:var(--muted);font-size:15px;margin:8px 0 0;padding-left:20px}
+.todo{list-style:none;padding:0;margin:14px 0}
+.todo li{padding:8px 0;border-bottom:1px solid var(--grid);display:flex;justify-content:space-between;gap:12px}
+@media(prefers-reduced-motion:no-preference){input.c,input.b{transition:border-color .15s,box-shadow .15s}}
+
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 24px;margin-top:8px}
+.tabs label{display:flex;align-items:center;gap:12px;font:34px/1 'Patrick Hand',cursive;background:var(--paper);border:2px solid var(--grid);border-radius:12px;padding:8px 14px}
+.tabs label span{flex:1;white-space:nowrap}
+input.b.m{width:84px}
+.msg{font-size:24px;font-weight:800;text-align:center;padding:40px 10px}
+.err{color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1 id="tit">Matematica</h1>
+<p class="note" id="sub"></p>
+<nav class="dots" id="dots" aria-label="Esercizi"></nav>
+</header>
+<main id="main"></main>
+<div class="bar" id="bar"><div><button class="big" id="prev">← Indietro</button><button class="big go" id="next">Avanti →</button></div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search),TID=Q.get('t')||'',DEP=Q.get('s')||'';
+const API=/^[A-Za-z0-9_-]+$/.test(DEP)?`https://script.google.com/macros/s/${DEP}/exec`:'';
+function messaggio(t){$('main').innerHTML='<section class="sheet"><p class="msg"></p></section>';document.querySelector('.msg').textContent=t;$('bar').hidden=true}
+$('bar').hidden=true;
+if(!API||!/^[A-Za-z0-9-]+$/.test(TID))messaggio('Apri il test dal link nella email. 👋');
+else{
+  messaggio('Carico il test…');
+  fetch(`${API}?api=test&t=${encodeURIComponent(TID)}`,{credentials:'omit'})
+    .then(r=>r.json()).then(avvia)
+    .catch(()=>messaggio('Non riesco a caricare il test. Controlla la connessione e riprova tra poco.'));
+}
+function avvia(DATI){
+$('tit').textContent='Matematica di '+DATI.nome;
+if(DATI.msg){
+  messaggio(DATI.msg);
+}else{
+$('bar').hidden=false;
+const T=DATI.tab,EX=DATI.col,NS=EX.length+2; // schermate: 0 tabelline, 1..N colonna, N+1 consegna
+const KEY='mat-'+DATI.id;
+let S={i:0,v:{},sent:false};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&s.v)S=s}catch(_){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(_){}};
+$('sub').textContent='Hai tempo fino alle '+DATI.ora+'. Le operazioni in colonna si scrivono come sul quaderno.';
+const dg=n=>String(n).split('').map(Number);
+const val=k=>S.v[k]||'';
+const opText=x=>x.t==='mul'?`${x.a} × ${x.b}`:`${x.n} : ${x.d}`;
+const dis=()=>S.sent?' disabled':'';
+
+/* ---------- moltiplicazione ---------- */
+const inp=(key,row,col,cls)=>`<input class="c ${cls||''}" id="${key}" data-row="${row}" data-col="${col}" type="text" inputmode="numeric" maxlength="1" autocomplete="off" aria-label="cifra" value="${val(key)}"${dis()}>`;
+function mulHTML(x,e){
+  const A=dg(x.a),B=dg(x.b),la=A.length,lb=B.length,C=la+lb,rows=[];
+  const blank='<div class="c"></div>',row=()=>Array(C+1).fill(blank);
+  let r=row();for(let j=1;j<la;j++){const c=C-1-j;r[c]=inp(`e${e}-k-${c}`,'k',c,'k')}rows.push(r);
+  r=row();A.forEach((d,j)=>r[C-la+j]=`<div class="c">${d}</div>`);r[C]='<div class="c s">×</div>';rows.push(r);
+  r=row();B.forEach((d,j)=>r[C-lb+j]=`<div class="c">${d}</div>`);rows.push(r);
+  rows.push('line');
+  if(lb===1){r=row();for(let c=C-la-1;c<C;c++)r[c]=inp(`e${e}-r-${c}`,'r',c);rows.push(r)}
+  else{
+    r=row();for(let c=C-la-1;c<C;c++)r[c]=inp(`e${e}-p1-${c}`,'p1',c);r[C]='<div class="c s">+</div>';rows.push(r);
+    r=row();r[C-1]='<div class="c s">–</div>';for(let c=C-la-2;c<C-1;c++)r[c]=inp(`e${e}-p2-${c}`,'p2',c);rows.push(r);
+    rows.push('line');
+    r=row();for(let c=C-la-lb;c<C;c++)r[c]=inp(`e${e}-r-${c}`,'r',c);rows.push(r);
+  }
+  return `<div class="op" style="grid-template-columns:repeat(${C+1},auto)">${rows.map(r=>r==='line'?'<div class="line"></div>':r.join('')).join('')}</div>`;
+}
+const readRow=(e,row)=>Object.keys(S.v).filter(k=>k.startsWith(`e${e}-${row}-`)).map(k=>S.v[k]).join('');
+
+/* ---------- divisione ---------- */
+function plan(x){const D=dg(x.n),f=(D[0]>=x.d||D.length===1)?1:2;return{D,f,n:D.length-f+1}}
+function cur(x,e,k){const{D,f}=plan(x);if(k===0)return f===1?D[0]:D[0]*10+D[1];return(+val(`e${e}-s${k-1}-r`))*10+D[f+k-1]}
+const stepDone=(e,k)=>val(`e${e}-s${k}-q`)!==''&&val(`e${e}-s${k}-r`)!=='';
+const box=(id,ml,cls)=>`<input class="b ${cls||''}" id="${id}" type="text" inputmode="numeric" maxlength="${ml}" autocomplete="off" aria-label="numero" value="${val(id)}"${dis()}>`;
+function divBody(x,e){
+  const{D,f,n}=plan(x);
+  let qs='';for(let k=0;k<n;k++)qs+=`<span>${val(`e${e}-s${k}-q`)||'&nbsp;'}</span>`;
+  let h=`<div class="schema"><div class="dvd">${D.map((d,j)=>`<span class="${j<f?'g':''}">${d}</span>`).join('')}</div><div class="dvs"><div class="dv">${x.d}</div><div class="qt">${qs}</div></div></div>`;
+  for(let k=0;k<n;k++){
+    if(k>0&&!stepDone(e,k-1))break;
+    const c=cur(x,e,k);
+    const p=k===0?(f===2?`Il ${x.d} nel ${D[0]} non ci sta, allora prendo <b>${c}</b>. `:'')+`Quante volte il ${x.d} sta nel <b>${c}</b>?`
+      :`Abbasso il ${D[f+k-1]}: diventa <b>${c}</b>. Quante volte il ${x.d} sta nel <b>${c}</b>?`;
+    h+=`<div class="step"><p>${p}</p><span>ci sta</span>${box(`e${e}-s${k}-q`,1)}<span>volte, resto</span>${box(`e${e}-s${k}-r`,1)}</div>`;
+  }
+  if(stepDone(e,n-1))h+=`<div class="step final"><p>Ora scrivi il risultato completo.</p><span>Risultato</span>${box(`e${e}-fq`,4,'w')}<span>resto</span>${box(`e${e}-fr`,1)}</div>`;
+  return h;
+}
+
+/* ---------- schermate ---------- */
+const filledCol=(x,e)=>x.t==='mul'?readRow(e,'r')!=='':val(`e${e}-fq`)!==''&&val(`e${e}-fr`)!=='';
+const filledTab=()=>T.every((_,i)=>val('t'+i)!=='');
+function dots(){
+  let h=`<button class="dot ${S.i===0?'on':''}" data-go="0" aria-label="Tabelline">T</button>`;
+  h+=EX.map((x,e)=>`<button class="dot ${S.i===e+1?'on':''}" data-go="${e+1}" aria-label="Esercizio ${e+1}">${e+1}</button>`).join('');
+  h+=`<button class="dot ${S.i===NS-1?'on':''}" data-go="${NS-1}" aria-label="Consegna">✓</button>`;
+  $('dots').innerHTML=h;
+}
+function render(){
+  dots();
+  const i=S.i,m=$('main');
+  if(S.sent){
+    m.innerHTML=`<section class="sheet"><p class="msg">Consegnato! ⭐<br>Alle ${DATI.ora} ti arriva la correzione.</p></section>`;
+    $('bar').hidden=true;$('dots').hidden=true;return;
+  }
+  if(i===0){
+    m.innerHTML=`<section class="sheet"><p class="ask">Tabelline</p><p class="hint">Scrivi il risultato.</p><div class="tabs">${T.map((t,k)=>`<label><span>${t}</span>${box('t'+k,3,'m')}</label>`).join('')}</div></section>`;
+  }else if(i<NS-1){
+    const e=i-1,x=EX[e];
+    const hint=x.t==='div'?'Rispondi a una domanda alla volta: la prossima compare da sola.'
+      :x.b>=10?'Prima riga: moltiplica per le unità. Seconda riga: moltiplica per le decine, partendo dalla casella a sinistra del trattino. Poi somma le due righe.'
+      :'Parti dalla cifra più a destra. Le caselle tratteggiate in alto sono per i riporti.';
+    m.innerHTML=`<section class="sheet"><p class="lbl">Operazione ${e+1} di ${EX.length}</p><p class="ask">${x.t==='mul'?'Moltiplica':'Dividi'}: <b>${opText(x)}</b></p><p class="hint">${hint}</p>${x.t==='mul'?mulHTML(x,e):`<div id="div-${e}">${divBody(x,e)}</div>`}</section>`;
+  }else{
+    const rows=[`<li><span>Tabelline</span><span class="${filledTab()?'':'err'}">${filledTab()?'fatto':'ne manca qualcuna'}</span></li>`]
+      .concat(EX.map((x,e)=>`<li><span>${e+1}) ${opText(x)}</span><span class="${filledCol(x,e)?'':'err'}">${filledCol(x,e)?'fatto':'manca il risultato'}</span></li>`));
+    m.innerHTML=`<section class="sheet"><p class="ask">Hai finito?</p><p class="hint">Controlla di aver scritto tutti i risultati, poi premi Consegna. Dopo non si può più cambiare.</p><ul class="todo">${rows.join('')}</ul><button class="big go" id="send">Consegna</button><p class="err" id="out"></p></section>`;
+  }
+  $('prev').disabled=i===0;
+  $('next').hidden=i>=NS-1;
+  $('next').textContent=i===NS-2?'Vai alla consegna →':'Avanti →';
+}
+function go(i){S.i=Math.max(0,Math.min(NS-1,i));save();render();window.scrollTo({top:0})}
+function refocus(id){const el=$(id);if(el){el.focus();const n=el.value.length;try{el.setSelectionRange(n,n)}catch(_){}}}
+function next(el){if(el){el.focus();try{el.select()}catch(_){}}}
+
+function send(){
+  const b=$('send'),out=$('out');b.disabled=true;b.textContent='Invio…';out.textContent='';
+  fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({id:DATI.id,v:S.v})})
+    .then(r=>r.json())
+    .then(r=>{if(r&&r.ok){S.sent=true;save();render();window.scrollTo({top:0})}else{b.disabled=false;b.textContent='Consegna';out.textContent=(r&&r.msg)||'Qualcosa non ha funzionato, riprova.'}})
+    .catch(()=>{b.disabled=false;b.textContent='Consegna';out.textContent='Non riesco a consegnare: controlla la connessione e riprova.'});
+}
+
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  if(t.dataset.go)go(+t.dataset.go);
+  else if(t.id==='prev')go(S.i-1);
+  else if(t.id==='next')go(S.i+1);
+  else if(t.id==='send')send();
+});
+$('main').addEventListener('input',ev=>{
+  const t=ev.target;if(t.tagName!=='INPUT')return;
+  t.value=t.value.replace(/\D/g,'').slice(0,t.maxLength);
+  S.v[t.id]=t.value;save();
+  if(t.dataset.row){if(t.value){const[e,row,col]=t.id.split('-');next($(`${e}-${row}-${+col-1}`))}return}
+  if(/^t\d+$/.test(t.id))return;
+  const e=+t.id.split('-')[0].slice(1),x=EX[e];
+  $(`div-${e}`).innerHTML=divBody(x,e);
+  if(!t.value){refocus(t.id);return}
+  const mm=t.id.match(/-s(\d+)-(q|r)$/);
+  if(mm){const k=+mm[1];next($(mm[2]==='q'?`e${e}-s${k}-r`:`e${e}-s${k+1}-q`)||$(`e${e}-fq`))}
+  else if(t.id.endsWith('-fq'))refocus(t.id);
+  else refocus(t.id);
+});
+$('main').addEventListener('keydown',ev=>{
+  const t=ev.target;
+  if(ev.key==='Backspace'&&t.dataset&&t.dataset.row&&!t.value){const[e,row,col]=t.id.split('-');const n=$(`${e}-${row}-${+col+1}`);if(n){ev.preventDefault();next(n)}}
+});
+render();
+}
+}
+}
+</script>
+</body>
+</html>
